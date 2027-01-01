@@ -1,0 +1,5 @@
+<div class="empty">
+    <h2>{{ empty_title }}</h2>
+    <p>{{ empty_text }}</p>
+    {% if not state.last_scan_path %}<button class="btn primary" type="button" data-browse>Add folder</button>{% endif %}
+</div>

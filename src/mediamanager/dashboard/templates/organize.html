@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Organize - MediaManager{% endblock %}
+
+{% block content %}
+{% set folder = (state.last_scan_path or "").rstrip("/") ~ "/" %}
+{% macro copy_section() %}
+{% if copyable %}
+<section>
+    <header class="section-head"><h2>Already organized</h2><p class="status">{{ copyable }} movie and show folder{{ "" if copyable == 1 else "s" }}</p></header>
+    <button id="copyBtn" class="btn quiet" type="button">Copy to library</button>
+    <button id="moveOrganizedBtn" class="btn quiet" type="button" aria-haspopup="dialog">Move to library</button>
+    <p id="copyStatus" class="tools-text" role="status"></p>
+</section>
+{% endif %}
+{% endmacro %}
+{% if actions %}
+<div class="tools">
+    <p id="organizeStatus" class="tools-text" role="status">Nothing moves until you press Organize.</p>
+    <button id="testBtn" class="btn quiet" type="button">Dry run</button>
+    <button id="organizeBtn" class="btn primary" type="button" aria-haspopup="dialog">Organize</button>
+    <button id="moveBtn" class="btn primary" type="button" aria-haspopup="dialog" title="Organize, then move to your library">Move</button>
+</div>
+<section>
+    <header class="section-head">
+        <h2>Organize</h2>
+        <p class="status">{{ total_actions }} file{{ "" if total_actions == 1 else "s" }} to rename or move</p>
+    </header>
+    <div class="grid list">
+        {% for a in actions %}
+        <article class="card">
+            {% with thumb = a.thumb, size = a.size_fmt, tag = "Unknown" if a.type == "unknown" else "", tag_class = "warn" %}{% include "_frame.html" %}{% endwith %}
+            <span class="caption">
+                <span class="name">{{ a.dest_name }}</span>
+                <span class="path" title="{{ a.source }}">From {{ a.source|replace(folder, "", 1) }}</span>
+                <span class="path" title="{{ a.destination }}">To {{ a.destination|replace(folder, "", 1) }}</span>
+            </span>
+        </article>
+        {% endfor %}
+    </div>
+    {% include "_pagination.html" %}
+</section>
+{{ copy_section() }}
+{% else %}
+<div class="tools"></div>
+{% if state.last_scan_path %}
+{% with empty_title = "Nothing to organize", empty_text = "Every scanned file is already in place." %}{% include "_empty.html" %}{% endwith %}
+{% else %}
+{% with empty_title = "Nothing to organize yet", empty_text = "Scan a folder to see the suggested names." %}{% include "_empty.html" %}{% endwith %}
+{% endif %}
+{{ copy_section() }}
+{% endif %}
+{% endblock %}
+
+{% block dialogs %}
+{% set can_move = settings.movies_dir or settings.tv_dir %}
+<dialog id="moveModal" class="sheet small" aria-labelledby="moveTitle">
+    <header class="sheet-head">
+        <h2 id="moveTitle">Move to library?</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="sheet-body">
+        {% if can_move %}
+        <p id="moveText"></p>
+        <p class="path">Movies {% if settings.movies_dir %}to {{ settings.movies_dir }}{% else %}stay here: no folder is set{% endif %}</p>
+        <p class="path">TV shows {% if settings.tv_dir %}to {{ settings.tv_dir }}{% else %}stay here: no folder is set{% endif %}</p>
+        <p class="path">Originals {% if settings.purge_dir %}to {{ settings.purge_dir }}, once copied and checked{% else %}stay here if the library is on another drive{% endif %}</p>
+        {% else %}
+        <p>First choose your movies and TV shows folders in <a href="/settings">Settings</a>.</p>
+        {% endif %}
+    </div>
+    <footer class="sheet-foot pair">
+        <button class="btn quiet" type="button" data-close>Cancel</button>
+        {% if can_move %}<button id="confirmMoveBtn" class="btn primary" type="button">Move</button>{% endif %}
+    </footer>
+</dialog>
+{% if actions %}
+<dialog id="organizeModal" class="sheet small" aria-labelledby="organizeTitle">
+    <header class="sheet-head">
+        <h2 id="organizeTitle">Organize {{ total_actions }} file{{ "" if total_actions == 1 else "s" }}?</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="sheet-body"><p>This renames and moves the files on disk, on every page of this list. There is no undo. Existing files are never overwritten.</p>
+        {% if settings.movies_dir or settings.tv_dir %}
+        <label class="check"><input id="copyToo" type="checkbox"{% if settings.copy_after %} checked{% endif %}><span>Then copy the folders to the library</span></label>
+        {% if settings.movies_dir %}<p class="path">Movies to {{ settings.movies_dir }}</p>{% endif %}
+        {% if settings.tv_dir %}<p class="path">TV shows to {{ settings.tv_dir }}</p>{% endif %}
+        {% else %}
+        <p class="path">To also copy them to your library, choose folders in <a href="/settings">Settings</a>.</p>
+        {% endif %}
+    </div>
+    <footer class="sheet-foot pair">
+        <button class="btn quiet" type="button" data-close>Cancel</button>
+        <button id="confirmBtn" class="btn primary" type="button">Organize</button>
+    </footer>
+</dialog>
+{% endif %}
+{% endblock %}

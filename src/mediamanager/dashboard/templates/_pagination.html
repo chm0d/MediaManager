@@ -1,0 +1,15 @@
+{% if total_pages > 1 %}
+<nav class="pages" aria-label="Pages">
+    {% if current_page > 1 %}<a class="btn quiet" href="?{{ page_query }}p={{ current_page - 1 }}">Previous</a>{% endif %}
+    {% for pg in range(1, total_pages + 1) %}
+        {% if pg == current_page %}
+        <a class="btn" href="?{{ page_query }}p={{ pg }}" aria-current="page">{{ pg }}</a>
+        {% elif pg == 1 or pg == total_pages or (pg >= current_page - 2 and pg <= current_page + 2) %}
+        <a class="btn quiet" href="?{{ page_query }}p={{ pg }}">{{ pg }}</a>
+        {% elif pg == current_page - 3 or pg == current_page + 3 %}
+        <span>…</span>
+        {% endif %}
+    {% endfor %}
+    {% if current_page < total_pages %}<a class="btn quiet" href="?{{ page_query }}p={{ current_page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}

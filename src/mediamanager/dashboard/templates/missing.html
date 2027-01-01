@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Missing episodes - MediaManager{% endblock %}
+
+{% macro show_head(show) %}
+<header class="section-head">
+    <h2>{{ show.title }}{% if show.year %} ({{ show.year }}){% endif %}</h2>
+    <p class="status">{% if show.checked %}{{ show.have }} of {{ show.aired }} aired episodes{% else %}Not found on TMDb, so only gaps in the numbering are shown{% endif %}</p>
+    {% if show.unlisted %}<p class="status error">TMDb does not list {{ show.unlisted|join(", ") }}. Its numbering may differ from your files.</p>{% endif %}
+</header>
+{% endmacro %}
+
+{% block content %}
+<div class="tools">{% if state.shows %}<p class="tools-text">Compared with the scanned folder only. Specials and episodes that have not aired are left out.{% if not has_tmdb_key %} Add a TMDb key to check complete seasons.{% endif %}</p>{% endif %}</div>
+{% for problem in state.problems %}<p class="status error">{{ problem }}</p>{% endfor %}
+{% for show in state.shows if show.gaps %}
+<section>
+    {{ show_head(show) }}
+    <ul class="log gaps">
+        {% for gap in show.gaps %}
+        <li>
+            <b>Season {{ gap.season }}</b>
+            {% if gap.whole %}
+            <span>Whole season, {{ gap.missing|length }} episode{{ "" if gap.missing|length == 1 else "s" }}</span>
+            {% else %}
+            <span>{% for e in gap.missing %}<span class="episode"><b>E{{ "%02d"|format(e.number) }}</b> {{ e.title }}{% if e.air_date %} <time datetime="{{ e.air_date }}">{{ e.air_date }}</time>{% endif %}</span>{% endfor %}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endfor %}
+{% for show in state.shows if not show.gaps %}
+{% if loop.first %}<section><header class="section-head"><h2>Nothing missing</h2></header><ul class="log gaps">{% endif %}
+    <li><b>{{ show.have }} episode{{ "" if show.have == 1 else "s" }}</b><span>{{ show.title }}{% if show.year %} ({{ show.year }}){% endif %}{% if not show.checked %}, not found on TMDb{% endif %}{% if show.unlisted %}. TMDb does not list {{ show.unlisted|join(", ") }}{% endif %}</span></li>
+{% if loop.last %}</ul></section>{% endif %}
+{% endfor %}
+{% if not state.shows %}
+{% if state.last_scan_path %}
+{% with empty_title = "No TV shows here", empty_text = "The scanned folder has no TV episodes." %}{% include "_empty.html" %}{% endwith %}
+{% else %}
+{% with empty_title = "Nothing checked yet", empty_text = "Scan a folder to see which episodes its TV shows are missing." %}{% include "_empty.html" %}{% endwith %}
+{% endif %}
+{% endif %}
+{% endblock %}

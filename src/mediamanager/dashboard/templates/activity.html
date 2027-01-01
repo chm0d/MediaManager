@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Activity - MediaManager{% endblock %}
+
+{% block content %}
+<div class="tools"></div>
+{% if log %}
+<section>
+    <header class="section-head"><h2>Activity</h2><p class="status">Since the server started</p></header>
+    <ul class="log">
+        {% for entry in log %}
+        <li><b>{{ entry.operation }}</b><span>{{ entry.detail }}</span><time datetime="{{ entry.timestamp }}">{{ entry.timestamp|replace("T", " ") }}</time></li>
+        {% endfor %}
+    </ul>
+</section>
+{% else %}
+{% with empty_title = "No activity yet", empty_text = "Scans and moves are listed here." %}{% include "_empty.html" %}{% endwith %}
+{% endif %}
+{% endblock %}

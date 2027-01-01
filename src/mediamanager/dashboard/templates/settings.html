@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Settings - MediaManager{% endblock %}
+
+{% macro folder(id, label, value, empty="Not copied") %}
+<div class="setting">
+    <label for="{{ id }}">{{ label }}</label>
+    <div class="setting-row">
+        <input id="{{ id }}" type="text" value="{{ value }}" placeholder="{{ empty }}" spellcheck="false" autocapitalize="off" autocorrect="off">
+        <button class="btn quiet" type="button" data-choose="{{ id }}">Choose</button>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="tools"></div>
+<section class="settings">
+    <header class="section-head"><h2>Copy to library</h2></header>
+    <form id="settingsForm" autocomplete="off">
+        {{ folder("moviesDir", "Movies folder", settings.movies_dir) }}
+        {{ folder("tvDir", "TV shows folder", settings.tv_dir) }}
+        {{ folder("purgeDir", "Purge folder", settings.purge_dir, "Originals stay where they are") }}
+        <p class="status">After Move, originals that are in the library go here. Old download folders with no video or subtitles left go to <b>delete</b> inside it after Organize and Move. It must be on the same drive as the scanned folder. Nothing in it is deleted.</p>
+        <label class="check"><input id="copyAfter" type="checkbox"{% if settings.copy_after %} checked{% endif %}><span>Copy after organizing</span></label>
+        <p class="status">The whole folder of each organized movie or show is copied. Files already in the library are never replaced.</p>
+        <button class="btn primary" type="submit">Save</button>
+        <p id="settingsStatus" class="tools-text" role="status"></p>
+    </form>
+</section>
+{% endblock %}

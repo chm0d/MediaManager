@@ -1,0 +1,85 @@
+{% macro nav(href, label, count, current) -%}
+<a class="folder" href="{{ href }}"{% if current %} aria-current="page"{% endif %}><span>{{ label }}</span><span>{{ count }}</span></a>
+{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark">
+    <title>{% block title %}MediaManager{% endblock %}</title>
+    <link rel="preload" href="/static/archivo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
+</head>
+<body data-folder="{{ state.last_scan_path or '' }}">
+    {% include "_icons.html" %}
+    <a class="skip" href="#library">Skip to content</a>
+
+    <div class="shell">
+        <aside class="rail">
+            <div class="brand"><svg aria-hidden="true"><use href="#i-play"/></svg><h1>MediaManager</h1></div>
+
+            <section class="drives" aria-labelledby="drivesHeading">
+                <header class="drives-head">
+                    <h2 id="drivesHeading">Folders</h2>
+                    <button id="rescanBtn" class="icon-btn" type="button" aria-label="Scan this folder again" title="Scan this folder again"{% if not state.last_scan_path %} disabled{% endif %}>
+                        <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>
+                    </button>
+                </header>
+                <div id="driveList" class="drive-list"></div>
+                <p id="driveNote" class="drive-note" role="status" hidden><span></span></p>
+                <button id="browseBtn" class="btn quiet add-drive" type="button" aria-haspopup="dialog">
+                    <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add folder
+                </button>
+            </section>
+
+            <section id="copyBox" class="copy-box" aria-label="Library transfer" hidden>
+                <p id="copyText" role="status"></p>
+                <progress id="copyBar" max="100" value="0" aria-label="Progress"></progress>
+                <p id="copyDetail" class="copy-detail"><span></span><span></span><span></span></p>
+                <ul id="copyProblems"></ul>
+                <button id="copyCancelBtn" class="btn quiet" type="button">Cancel</button>
+            </section>
+
+            <nav class="folders" aria-label="Sections">
+                <h2 class="rail-head">Library</h2>
+                {{ nav("/", "All videos", state.media_files|length, page == "library" and not media_type) }}
+                {{ nav("/?type=movie", "Movies", state.movie_count, media_type == "movie") }}
+                {{ nav("/?type=tv", "TV shows", state.tv_count, media_type == "tv") }}
+                {{ nav("/?type=unknown", "Unknown", state.unknown_count, media_type == "unknown") }}
+                <h2 class="rail-head">Manage</h2>
+                {{ nav("/organize", "Organize", state.rename_actions|length, page == "organize") }}
+                {{ nav("/duplicates", "Duplicates", state.duplicate_groups|length, page == "duplicates") }}
+                {{ nav("/missing", "Missing episodes", state.missing_count, page == "missing") }}
+                {{ nav("/activity", "Activity", state.activity_log|length, page == "activity") }}
+                {{ nav("/storage", "Storage", "", page == "storage") }}
+                {{ nav("/settings", "Settings", "", page == "settings") }}
+            </nav>
+        </aside>
+
+        <main id="library" class="library" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <dialog id="browseModal" class="sheet" aria-labelledby="browseTitle">
+        <header class="sheet-head">
+            <h2 id="browseTitle"></h2>
+            <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </header>
+        <form id="pathForm" class="path-form" autocomplete="off">
+            <button id="upBtn" class="icon-btn" type="button" aria-label="Up one folder" title="Up one folder"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button>
+            <input id="pathInput" type="text" aria-label="Folder path" spellcheck="false" autocapitalize="off" autocorrect="off">
+            <button class="btn quiet" type="submit">Go</button>
+        </form>
+        <div id="pickerList" class="picker-list"></div>
+        <footer class="sheet-foot">
+            <button id="pickBtn" class="btn primary" type="button"></button>
+        </footer>
+    </dialog>
+
+    {% block dialogs %}{% endblock %}
+    <script src="/static/app.js?v={{ asset_version }}" defer></script>
+</body>
+</html>

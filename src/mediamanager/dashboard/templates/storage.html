@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Storage - MediaManager{% endblock %}
+
+{% macro card(d) %}
+<article class="disk{% if d.low %} low{% endif %}">
+    <header>
+        <svg class="i" aria-hidden="true"><use href="#i-drive"/></svg>
+        <h3>{{ d.name }}</h3>
+        {% if d.read_only and not d.disk_image %}<span class="mark">Read-only</span>{% endif %}
+    </header>
+    {% if d.answered %}
+    <p class="disk-free"><b>{{ capacity(d.free) }}</b> available of {{ capacity(d.total) }}</p>
+    <progress max="100" value="{{ d.percent_used }}" aria-label="{{ d.name }} used">{{ d.percent_used }}%</progress>
+    {% else %}
+    <p class="disk-free">This drive is not responding.</p>
+    {% endif %}
+    <dl>
+        {% if d.answered %}<dt>Used</dt><dd>{{ capacity(d.used) }} ({{ d.percent_used }}%)</dd>{% endif %}
+        {% if d.used_for %}<dt>Used for</dt><dd>{{ d.used_for|join(", ") }}</dd>{% endif %}
+        {% if d.connection or not complete %}<dt>Connection</dt><dd>{{ d.connection or "Checking…" }}</dd>{% endif %}
+        <dt>Format</dt><dd>{{ d.format }}{% if d.encrypted %}, encrypted{% endif %}</dd>
+        {% if d.health %}<dt>Health</dt><dd>{{ d.health }}</dd>{% endif %}
+        {% if d.shares_with %}<dt>Shares space with</dt><dd>{{ d.shares_with|join(", ") }}</dd>{% endif %}
+        <dt>Location</dt><dd>{{ d.path }}</dd>
+        <dt>Device</dt><dd>{{ d.device|replace("/dev/", "") }}</dd>
+    </dl>
+</article>
+{% endmacro %}
+
+{% block content %}
+<div class="tools"><p class="tools-text">Sizes are in units of 1000, as in Finder.</p><a class="btn quiet" href="/storage">Refresh</a></div>
+<div id="storage" data-complete="{{ "yes" if complete else "no" }}">
+    <section>
+        <header class="section-head">
+            <h2>Storage</h2>
+            <p class="status">{{ capacity(free) }} available of {{ capacity(total) }} in total</p>
+        </header>
+        <div class="disks">{% for d in drives if not d.disk_image %}{{ card(d) }}{% endfor %}</div>
+    </section>
+    {% for d in drives if d.disk_image %}
+    {% if loop.first %}<section><header class="section-head"><h2>Disk images</h2><p class="status">Opened files such as installers, not real drives</p></header><div class="disks">{% endif %}
+    {{ card(d) }}
+    {% if loop.last %}</div></section>{% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

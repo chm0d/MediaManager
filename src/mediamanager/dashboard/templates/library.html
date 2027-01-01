@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set headings = {"movie": "Movies", "tv": "TV shows", "unknown": "Unknown"} %}
+{% set heading = headings.get(media_type, "All videos") %}
+{% block title %}{{ heading }} - MediaManager{% endblock %}
+
+{% block content %}
+<div class="tools">
+    <form class="search" action="/" role="search">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        {% if media_type %}<input type="hidden" name="type" value="{{ media_type }}">{% endif %}
+        <input id="searchInput" type="search" name="q" value="{{ q }}" placeholder="Search videos" aria-label="Search videos" autocomplete="off" spellcheck="false">
+    </form>
+    <div class="switch" role="group" aria-label="Layout">
+        <button type="button" data-layout="grid" aria-pressed="true" aria-label="Grid" title="Grid"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></button>
+        <button type="button" data-layout="list" aria-pressed="false" aria-label="List" title="List"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+</div>
+
+<section>
+    {% if files %}
+    <header class="section-head">
+        <h2>{{ heading }}</h2>
+        <p class="status">{{ shown_files }} video{{ "" if shown_files == 1 else "s" }}, {{ format_size(shown_size) }}</p>
+        {% for problem in state.problems %}<p class="status error">{{ problem }}</p>{% endfor %}
+        {% if not has_tmdb_key %}<p class="status">Names come from the files only. Add a TMDb key to check them.</p>{% endif %}
+    </header>
+    <div id="videoContainer" class="grid">
+        {% for f in files %}
+        <article class="card" title="{{ f.source }}">
+            {% with thumb = f.thumb, size = f.size_fmt, tag = "Unknown" if f.type == "unknown" else "", tag_class = "warn" %}{% include "_frame.html" %}{% endwith %}
+            <span class="caption">
+                <span class="name">{{ f.title }}{% if f.year %} ({{ f.year }}){% endif %}</span>
+                <span class="facts">
+                    {% if f.episode_code %}<span>{{ f.episode_code }}</span>{% endif %}
+                    {% if f.tmdb_matched %}<span title="Matched on TMDb">TMDb</span>{% endif %}
+                    <span class="where">{{ f.episode_title or f.filename }}</span>
+                </span>
+            </span>
+        </article>
+        {% endfor %}
+    </div>
+    {% include "_pagination.html" %}
+    {% elif state.media_files %}
+    {% with empty_title = "Nothing matches", empty_text = "Try another search or section." %}{% include "_empty.html" %}{% endwith %}
+    {% elif state.last_scan_path %}
+    {% with empty_title = "No videos found", empty_text = "There are no video files in " ~ state.last_scan_path ~ "." %}{% include "_empty.html" %}{% endwith %}
+    {% else %}
+    {% with empty_title = "Choose a folder to start", empty_text = "MediaManager finds the videos in it and suggests clean names. Nothing is moved until you say so." %}{% include "_empty.html" %}{% endwith %}
+    {% endif %}
+</section>
+{% endblock %}

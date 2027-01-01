@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Duplicates - MediaManager{% endblock %}
+
+{% block content %}
+<div class="tools">{% if groups %}<p class="tools-text">{{ total_groups }} group{{ "" if total_groups == 1 else "s" }}, {{ total_dup_files }} extra file{{ "" if total_dup_files == 1 else "s" }}, {{ format_size(total_wasted) }} could be freed. Nothing is deleted here.</p>{% endif %}</div>
+{% for g in groups %}
+<section>
+    <header class="section-head">
+        <h2>{{ g.canonical.title }}{% if g.canonical.year %} ({{ g.canonical.year }}){% endif %}</h2>
+        <p class="status">{{ "Identical files" if g.match_reason == "content_hash" else "Same title" }}, {{ g.wasted_fmt }} extra</p>
+    </header>
+    <div class="grid list">
+        {% for f in [g.canonical] + g.duplicates %}
+        <article class="card">
+            {% with thumb = f.thumb, size = f.size_fmt, tag = "Keep" if loop.first else "Extra", tag_class = "keep" if loop.first else "" %}{% include "_frame.html" %}{% endwith %}
+            <span class="caption">
+                <span class="name">{{ f.filename }}</span>
+                <span class="path">{{ f.source }}</span>
+            </span>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+{% if state.last_scan_path %}
+{% with empty_title = "No duplicates", empty_text = "Every scanned video is there once." %}{% include "_empty.html" %}{% endwith %}
+{% else %}
+{% with empty_title = "No duplicates to show yet", empty_text = "Scan a folder to check it for duplicates." %}{% include "_empty.html" %}{% endwith %}
+{% endif %}
+{% endfor %}
+{% include "_pagination.html" %}
+{% endblock %}
