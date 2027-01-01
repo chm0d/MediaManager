@@ -9,6 +9,8 @@
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
     <title>{% block title %}MediaManager{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/static/icon.svg?v={{ asset_version }}">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ asset_version }}">
     <link rel="preload" href="/static/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
 </head>
@@ -18,7 +20,7 @@
 
     <div class="shell">
         <aside class="rail">
-            <div class="brand"><svg aria-hidden="true"><use href="#i-play"/></svg><h1>MediaManager</h1></div>
+            <div class="brand"><svg aria-hidden="true"><use href="#i-brand"/></svg><h1>MediaManager</h1></div>
 
             <section class="drives" aria-labelledby="drivesHeading">
                 <header class="drives-head">
